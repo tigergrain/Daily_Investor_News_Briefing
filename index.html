@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Subscribe - Daily Investor Briefing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 40px 20px; }
+  .card { max-width: 420px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 32px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  h1 { font-size: 20px; color: #0d1b2a; margin: 0 0 8px; }
+  p.sub { color: #666; font-size: 14px; margin: 0 0 24px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #333; margin-bottom: 6px; }
+  input { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; margin-bottom: 16px; box-sizing: border-box; }
+  button { width: 100%; padding: 12px; background: #0d1b2a; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  #message { margin-top: 16px; font-size: 13px; text-align: center; }
+  #message.success { color: #2e6b3e; }
+  #message.error { color: #b00020; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Daily Investor Briefing</h1>
+  <p class="sub">Get political, economic, and technological news that matters for your investments, every morning.</p>
+  <form id="signupForm">
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name" required>
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
+    <button type="submit" id="submitBtn">Subscribe</button>
+  </form>
+  <div id="message"></div>
+</div>
+
+<script>
+// Replace with your actual n8n webhook URL, e.g.
+// https://rocky51502.n8n-wsk.com/webhook/stockgpt-subscribe
+const WEBHOOK_URL = "https://rocky51502.n8n-wsk.com/webhook/stockgpt-subscribe";
+
+const form = document.getElementById('signupForm');
+const messageEl = document.getElementById('message');
+const submitBtn = document.getElementById('submitBtn');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Subscribing...';
+  messageEl.textContent = '';
+  messageEl.className = '';
+
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+
+  try {
+    const res = await fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email })
+    });
+    const data = await res.json();
+
+    if (res.ok && data.success) {
+      messageEl.textContent = data.message || "You're subscribed!";
+      messageEl.className = 'success';
+      form.reset();
+    } else {
+      throw new Error(data.message || 'Something went wrong.');
+    }
+  } catch (err) {
+    messageEl.textContent = 'Could not subscribe right now. Please try again.';
+    messageEl.className = 'error';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Subscribe';
+  }
+});
+</script>
+</body>
+</html>
